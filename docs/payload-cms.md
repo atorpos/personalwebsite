@@ -35,6 +35,8 @@ move to the CMS one at a time, and without `PAYLOAD_URL` the site builds exactly
 | Photo albums                                         | The albums on `/photos`, each at `/photos/<slug>`                                                 | (CMS only)                     |
 | Photos                                               | A page per photo at `/photos/<album>/<slug>`, tag pages at `/photos/tags/<tag>`                   | (CMS only)                     |
 | Pages with **Personal website** in their Sites field | `/<slug>`, e.g. `/privacy-policy`. A page with the slug `not-found` replaces the "not found" page | `content/<slug>.md`            |
+| App sites                                            | An app's own site at `/<slug>`, e.g. `/hockolic` (see "App sites" below)                          | (CMS only)                     |
+| App pages                                            | Its pages at `/<app>/<slug>`, e.g. `/hockolic/terms` and `/hockolic/launch`                       | (CMS only)                     |
 
 - A page (Home page, About page, …) comes from the CMS once it has been saved there; before that, the website shows
   its Markdown file. The same goes for Site settings and `theme.config.js`.
@@ -45,21 +47,25 @@ move to the CMS one at a time, and without `PAYLOAD_URL` the site builds exactly
 - `/current-projects` (`content/current-projects.md`) is only in this repo. It lists the Markdown projects with
   `current: true`, by their `order` (1 first), which projects in the CMS don't have.
 
-| File                                | Role                                                                            |
-| ----------------------------------- | ------------------------------------------------------------------------------- |
-| `lib/payload/api.js`                | Reads published content from the CMS; images and SVG icons                      |
-| `lib/payload/pages.js`              | Turns the CMS's pages and Site settings into the shape of the Markdown files    |
-| `lib/payload/index.js`              | Posts and projects, and which page comes from where                             |
-| `lib/payload/photos.js`             | The photo portfolio: albums, photos and tag pages                               |
-| `layouts/Photo*.jsx`                | The pages of the portfolio; `components/Photo*.jsx` the photos and grids        |
-| `pages/sitemap-photos.xml.js`       | A sitemap of the portfolio with its images, always up to date                   |
-| `lib/payload/rich-text.js`          | Prepares rich text: code highlighting, YouTube videos, image addresses          |
-| `components/CmsContent.jsx`         | Renders the pages' sections with the same markup as their Markdown              |
-| `components/RichText.jsx`           | Renders rich text with the same components as Markdown content                  |
-| `components/SiteIcons.jsx`          | The icons that the CMS's menu, social link and contact detail choices stand for |
-| `lib/mdx.js`                        | Takes a page from the CMS before its Markdown file; pre-renders the CMS's pages |
-| `lib/computed-fields/collection.js` | Adds the CMS's posts and projects to the `/blog` and `/projects` lists          |
-| `pages/api/revalidate.js`           | Lets the CMS refresh pages the moment something changes                         |
+| File                                | Role                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------ |
+| `lib/payload/api.js`                | Reads published content from the CMS; images and SVG icons                           |
+| `lib/payload/pages.js`              | Turns the CMS's pages and Site settings into the shape of the Markdown files         |
+| `lib/payload/index.js`              | Posts and projects, and which page comes from where                                  |
+| `lib/payload/photos.js`             | The photo portfolio: albums, photos and tag pages                                    |
+| `lib/payload/apps.js`               | Apps' sites and their pages, in the shape of the Product and AppDocument pages       |
+| `layouts/AppDocument.jsx`           | An app's page: Terms of Use, privacy policy, story; `components/AppNav.jsx` its menu |
+| `pages/sitemap-apps.xml.js`         | A sitemap of the apps' sites and pages, always up to date                            |
+| `pages/llms-full.txt.js`            | `/llms-full.txt` for AI assistants: each app in full (`public/llms.txt` links it)    |
+| `layouts/Photo*.jsx`                | The pages of the portfolio; `components/Photo*.jsx` the photos and grids             |
+| `pages/sitemap-photos.xml.js`       | A sitemap of the portfolio with its images, always up to date                        |
+| `lib/payload/rich-text.js`          | Prepares rich text: code highlighting, YouTube videos, image addresses               |
+| `components/CmsContent.jsx`         | Renders the pages' sections with the same markup as their Markdown                   |
+| `components/RichText.jsx`           | Renders rich text with the same components as Markdown content                       |
+| `components/SiteIcons.jsx`          | The icons that the CMS's menu, social link and contact detail choices stand for      |
+| `lib/mdx.js`                        | Takes a page from the CMS before its Markdown file; pre-renders the CMS's pages      |
+| `lib/computed-fields/collection.js` | Adds the CMS's posts and projects to the `/blog` and `/projects` lists               |
+| `pages/api/revalidate.js`           | Lets the CMS refresh pages the moment something changes                              |
 
 ## Step 1: Deploy the CMS
 
@@ -186,6 +192,32 @@ structured data (`ImageObject` and breadcrumbs) and a link preview image. `/site
 photo page with its image; it's made on request, so new photos are in it right away, and `robots.txt` points to it.
 Moving a photo to another album changes its address, and the old one redirects to the new one.
 
+### App sites
+
+An app can have a small site of its own, e.g. `/hockolic`, with its own menu (the app's icon and name, its pages, and
+**Get the app**), all edited in the CMS under **Personal website**:
+
+- **App sites**: the app's main page, in the same layout as `/lockinminder` (`layouts/Product.jsx`): the name, tagline
+  and introduction beside the icon, feature tiles, screenshots, numbered steps, "Your data", plan cards (Free and Pro,
+  one outlined), questions and answers, and the download section. The App Store ID gives it its download buttons and
+  Safari's Smart App Banner; without it, they're hidden.
+- **App pages**: its pages at `/<app>/<slug>` (`layouts/AppDocument.jsx`). A _Terms of Use_ or _Privacy policy_ shows
+  "Last updated" and a table of contents; a _Story_ its date and reading time. Pages with a **Menu label** are in the
+  app's menu, in their **Order**.
+
+For search engines and AI assistants:
+
+- The app's page is a `MobileApplication` in structured data, with an offer per plan (a subscription with its billing
+  period), a `FAQPage` of its questions and answers, and breadcrumbs. A story is an `Article` and other pages a
+  `WebPage`, each `about` the app.
+- `/sitemap-apps.xml` lists every published app site and page, made on request; `robots.txt` points to it.
+- `/llms-full.txt` gives AI assistants each app in full: its **Summary for AI assistants**, pages, prices and
+  questions and answers, from the CMS. `public/llms.txt` is the short, hand-written index of the whole site and links
+  to it; mention a new app there too.
+
+Hockolic's first version (the site, its Terms of Use and launch story) is imported as drafts in the CMS with
+`deploy/import-app-sites.sh` (the CMS's README: "App sites"). Fill in what it lists, then **Publish** each.
+
 ### Posts
 
 1. **Posts → Create New**.
@@ -230,13 +262,13 @@ Set `OFFER_CODES_API_KEY` for the website to the same value as `OFFER_CODES_API_
 The CMS limits each network to 10 codes a day, using the visitor's IP address from `X-Forwarded-For` (set by Vercel
 or your reverse proxy) and keeping only a hash of it.
 
-| File                                   | Role                                                                     |
-| -------------------------------------- | ------------------------------------------------------------------------ |
-| `pages/lockinminder/redeem.jsx`        | The redeem page: the offer, the visitor's code, sold out                 |
-| `pages/api/lockinminder/redeem.js`     | The button: gets a code from the CMS and sends the visitor to the App Store |
-| `lib/offer-codes.js`                   | Talks to the CMS's offer code endpoints; the visitor's cookie            |
-| `lib/lockinminder.js`                  | The App Store ID and links                                               |
-| `content/lockinminder.md`, `layouts/Product.jsx` | The product page at `/lockinminder`                            |
+| File                                             | Role                                                                        |
+| ------------------------------------------------ | --------------------------------------------------------------------------- |
+| `pages/lockinminder/redeem.jsx`                  | The redeem page: the offer, the visitor's code, sold out                    |
+| `pages/api/lockinminder/redeem.js`               | The button: gets a code from the CMS and sends the visitor to the App Store |
+| `lib/offer-codes.js`                             | Talks to the CMS's offer code endpoints; the visitor's cookie               |
+| `lib/lockinminder.js`                            | The App Store ID and links                                                  |
+| `content/lockinminder.md`, `layouts/Product.jsx` | The product page at `/lockinminder`                                         |
 
 ## What rich text can contain
 
