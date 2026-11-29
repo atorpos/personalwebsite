@@ -5,7 +5,15 @@
 
 import crypto from 'crypto'
 import { getPageBySlug, getPaths } from '@/lib/mdx'
-import { loadPortfolio, PAGE_GLOBALS, PHOTOS, PHOTO_TAGS } from '@/lib/payload'
+import {
+  APP_PAGES,
+  APP_SITES,
+  loadAppSites,
+  loadPortfolio,
+  PAGE_GLOBALS,
+  PHOTOS,
+  PHOTO_TAGS,
+} from '@/lib/payload'
 
 /**
  * Called by Payload CMS (src/hooks/revalidateWebsite.ts there) when something on the website
@@ -16,6 +24,8 @@ import { loadPortfolio, PAGE_GLOBALS, PHOTOS, PHOTO_TAGS } from '@/lib/payload'
  *   Authorization: Bearer <REVALIDATE_SECRET>
  *   { "collection": "posts", "slugs": ["my-post"], "tags": ["react"] }   posts, projects or pages
  *   { "collection": "personal-photos", "slugs": [...], "tags": [...], "albums": ["japan"] }
+ *   { "collection": "personal-apps", "slugs": ["hockolic"] }             an app's site
+ *   { "collection": "personal-app-pages", "slugs": ["terms"], "apps": ["hockolic"] }
  *   { "global": "personal-about" }                                       a page or Site settings
  */
 
@@ -77,10 +87,37 @@ async function getPhotoPathsToRevalidate({ collection, slugs, tags, albums }) {
   ]
 }
 
-async function getPathsToRevalidate({ collection, global, slugs = [], tags = [], albums = [] }) {
+// An app's site and every page of it (they show its name, icon and menu), or one page of it and
+// the site (its menu lists the page)
+async function getAppPathsToRevalidate({ collection, slugs, apps }) {
+  if (collection === APP_PAGES) {
+    return apps.flatMap((app) => [`/${app}`, ...slugs.map((slug) => `/${app}/${slug}`)])
+  }
+
+  const sites = await loadAppSites()
+
+  return slugs.flatMap((slug) => [
+    `/${slug}`,
+    ...(sites.find(({ app }) => app.slug === slug)?.pages || []).map((page) => page.url),
+  ])
+}
+
+async function getPathsToRevalidate({
+  collection,
+  global,
+  slugs = [],
+  tags = [],
+  albums = [],
+  apps = [],
+}) {
   slugs = [].concat(slugs).filter(isSlug)
   tags = [].concat(tags).filter(isSlug)
   albums = [].concat(albums).filter(isSlug)
+  apps = [].concat(apps).filter(isSlug)
+
+  if (collection === APP_SITES || collection === APP_PAGES) {
+    return getAppPathsToRevalidate({ collection, slugs, apps })
+  }
 
   if (global === 'personal-settings') {
     // The site's name, menu and social links are on every page

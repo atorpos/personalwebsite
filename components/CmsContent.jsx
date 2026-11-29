@@ -162,6 +162,23 @@ const templates = {
   ),
 
   // A page of this site from the Pages collection
+  // An app's site (lib/payload/apps.js): its name, the tagline as the large first paragraph, then
+  // the introduction
+  appHero: ({ title, tagline, intro }) => (
+    <>
+      <h1>{title}</h1>
+      {tagline && <p>{tagline}</p>}
+      <RichText content={intro} />
+    </>
+  ),
+  plainText: ({ text }) => <Paragraphs text={text} />,
+  richText: ({ text }) => <RichText content={text} />,
+  headingText: ({ title, text }) => (
+    <>
+      {title && <h2>{title}</h2>}
+      <Paragraphs text={text} />
+    </>
+  ),
   page: ({ title, heroImage, text }) => (
     <>
       <h1>{title}</h1>

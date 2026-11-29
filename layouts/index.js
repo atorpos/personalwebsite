@@ -12,6 +12,7 @@ const layouts = {
   Blog: dynamic(() => import(`@/layouts/Blog`)),
   Projects: dynamic(() => import(`@/layouts/Projects`)),
   Product: dynamic(() => import(`@/layouts/Product`)),
+  AppDocument: dynamic(() => import(`@/layouts/AppDocument`)),
   Photos: dynamic(() => import(`@/layouts/Photos`)),
   PhotoAlbum: dynamic(() => import(`@/layouts/PhotoAlbum`)),
   Photo: dynamic(() => import(`@/layouts/Photo`)),
