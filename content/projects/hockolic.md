@@ -1,7 +1,7 @@
 ---
 layout: Post
 title: Hockolic
-description: An iPhone app for NHL fans and fantasy hockey players. Every team's salary cap and contracts, mock trades that tell you whether they'd really happen, and your own fantasy league. In public beta on TestFlight.
+description: An iPhone and iPad app for NHL fans and fantasy hockey players. Every team's salary cap and contracts, mock trades that tell you whether they'd really happen, and your own fantasy league. On the App Store.
 date: '2026-11-12'
 # Listed on /current-projects, second
 current: true
@@ -18,9 +18,9 @@ images:
     alt: Hockolic for iPhone
 attributes:
   - label: Status
-    value: Public beta on TestFlight
-  - label: Platform
-    value: iPhone
+    value: On the App Store
+  - label: Platforms
+    value: iPhone, iPad
   - label: Role
     value: Design and development
   - label: Technology
@@ -31,7 +31,7 @@ Hockolic is a hockey app for people who follow the NHL closely and play in a fan
 salary cap and contracts, lets you build mock trades between NHL teams and estimates whether they would really happen,
 and runs your fantasy league with points counted game by game.
 
-<Button href="https://testflight.apple.com/join/QWttPQvB" size="sm">Join the beta on TestFlight</Button>
+<Button href="/hockolic" size="sm">Get Hockolic</Button>
 
 ---
 
@@ -134,11 +134,12 @@ account.
 
 ---
 
-### Try the beta
+### Get Hockolic
 
-You need an iPhone. Install [TestFlight](https://apps.apple.com/app/testflight/id899247664), then open the
-invitation:
+Hockolic is free on the App Store for iPhone and iPad, in English and French. Hockolic Pro, a subscription, keeps as
+many mock trades as you like and opens the full Will It Happen? breakdown. Everything about the app is on
+[its page](/hockolic), and the launch is in [the news](/blog/news/hockolic-is-on-the-app-store).
 
-<Button href="https://testflight.apple.com/join/QWttPQvB" size="sm">Join the beta on TestFlight</Button>
+<Button href="/hockolic" size="sm">Get Hockolic</Button>
 
 _Hockolic is not affiliated with or endorsed by the NHL._
