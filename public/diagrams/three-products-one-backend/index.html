@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three products, one backend</title>
+<meta name="claude:search" content="An animated transit-map style diagram of three products and the backend they share: two iPhone apps and a wholesale website, their APIs, a CMS, caches and databases. Coloured lines light up as a token follows nine flows, from app requests to scheduled research jobs, with a caption for each. Made to be recorded as a short video for a social post.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE work: a technical diagram shown to colleagues on LinkedIn
+   IDEA a metro map: each product is a coloured line, servers are stations, a request is a train
+   PICTURE the whole system as stations in rows, a token travelling each request's route
+   COLOUR white ground, black ink, line colours red, blue, green, amber
+   TYPE Figtree 800 for names and headings, Figtree 400 for captions
+   LAYOUT 1080 x 1350 portrait frame: title on top, map in the middle, caption band at the bottom */
+@font-face{font-family:Figtree;font-weight:400;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:600;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:800;src:url(fonts/figtree-latin-800-normal.woff2) format('woff2')}
+html,body{margin:0;background:#fff;color:#111}
+body{font-family:Figtree,system-ui,sans-serif}
+.frame{max-width:1080px;margin:0 auto}
+svg{display:block;width:100%;height:auto}
+text{font-family:Figtree,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div class="frame">
+<svg id="s" viewBox="0 0 1080 1350" role="img" aria-label="Animated map of the system: Hockolic, VGems and the Vigor website reach nginx, then their APIs and website server, which use Redis, Payload CMS, PostgreSQL and MongoDB, plus the NHL stats API, Claude, API Ninjas and Firebase on the internet."></svg>
+</div>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('s');
+const C={red:'#e6261f',blue:'#0a5cff',green:'#00a05a',amber:'#ffb400',ink:'#111111',mute:'#5a5a5a',track:'#d6d6d6',field:'#f2f2ef',rail:'#e4e4e4'};
+const TINT={red:'#fdecea',blue:'#eaf0ff',green:'#e2f5eb',amber:'#fff4d4'};
+const ON={red:'#ffffff',blue:'#ffffff',green:'#ffffff',amber:'#111111'};
+const el=(tag,a,parent)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);(parent||svg).appendChild(e);return e};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=u=>u<.5?2*u*u:1-((-2*u+2)**2)/2;
+const ramp=(t,a,d)=>clamp((t-a)/d);
+
+const NODES=[
+ {id:'hock',x:165,y:300,w:210,h:100,t:'Hockolic',s:'iPhone app',row:0,c:'red'},
+ {id:'vgems',x:415,y:300,w:210,h:100,t:'VGems',s:'iPhone app',row:0,c:'blue'},
+ {id:'web',x:665,y:300,w:210,h:100,t:'Vigor website',s:'buyers',row:0,c:'green'},
+ {id:'ed',x:915,y:300,w:210,h:100,t:'CMS editors',s:'browser',row:0,c:'amber'},
+ {id:'ng',x:540,y:440,w:960,h:52,t:'nginx',s:'HTTPS',row:1,bar:true},
+ {id:'hpc',x:165,y:575,w:210,h:100,t:'HockeyPoolCap',s:'API · Spring Boot',row:2},
+ {id:'awoz',x:415,y:575,w:210,h:100,t:'awoz-api',s:'Spring Boot',row:2},
+ {id:'ws',x:665,y:575,w:210,h:100,t:'Website',s:'Node · Express',row:2},
+ {id:'redis',x:290,y:725,w:460,h:90,t:'Redis',s:'caches and chat events',row:3},
+ {id:'cms',x:790,y:725,w:460,h:90,t:'Payload CMS',s:'Next.js · content and accounts',row:3},
+ {id:'pg',x:290,y:870,w:460,h:90,t:'PostgreSQL',s:'Amazon RDS · both APIs',row:4},
+ {id:'mongo',x:790,y:870,w:460,h:90,t:'MongoDB',s:'the CMS database',row:4},
+ {id:'nhl',x:165,y:1032,w:210,h:80,t:'NHL',s:'stats API',row:5,out:true},
+ {id:'ai',x:415,y:1032,w:210,h:80,t:'Claude',s:'or OpenAI for chat',row:5,out:true},
+ {id:'nin',x:665,y:1032,w:210,h:80,t:'API Ninjas',s:'market prices',row:5,out:true},
+ {id:'fb',x:915,y:1032,w:210,h:80,t:'Firebase',s:'push to Apple',row:5,out:true}
+];
+const N=Object.fromEntries(NODES.map(n=>[n.id,n]));
+
+const EDGES={
+ h1:{p:[[165,350],[165,414]],c:'red'},
+ h2:{p:[[165,466],[165,525]],c:'red'},
+ v1:{p:[[415,350],[415,414]],c:'blue'},
+ v2:{p:[[415,466],[415,525]],c:'blue'},
+ w1:{p:[[665,350],[665,414]],c:'green'},
+ w2:{p:[[665,466],[665,525]],c:'green'},
+ e1:{p:[[915,350],[915,414]],c:'amber'},
+ e2:{p:[[915,466],[915,680]],c:'amber'},
+ hR:{p:[[165,625],[165,680]],c:'red'},
+ aR:{p:[[415,625],[415,680]],c:'blue'},
+ wC:{p:[[665,625],[665,680]],c:'green'},
+ hC:{p:[[235,625],[235,645],[600,645],[600,680]],c:'red'},
+ aC:{p:[[470,625],[470,663],[580,663],[580,680]],c:'blue'},
+ cM:{p:[[790,770],[790,825]],c:'amber'},
+ hP:{p:[[60,600],[40,600],[40,870],[60,870]],c:'red'},
+ nH:{p:[[165,992],[165,970],[22,970],[22,555],[60,555]],c:'red'},
+ hX:{p:[[60,555],[22,555],[22,970],[415,970],[415,992]],c:'red'},
+ aX:{p:[[520,600],[540,600],[540,970],[415,970],[415,992]],c:'blue'},
+ aN:{p:[[520,600],[540,600],[540,970],[665,970],[665,992]],c:'blue'},
+ aF:{p:[[520,600],[540,600],[540,970],[915,970],[915,992]],c:'blue'},
+ aP:{p:[[520,600],[540,600],[540,870],[520,870]],c:'blue'},
+ wA:{p:[[560,560],[520,560]],c:'green'}
+};
+const roundPath=(pts,r=14)=>{
+ let d=`M${pts[0][0]} ${pts[0][1]}`;
+ for(let i=1;i<pts.length-1;i++){
+  const [ax,ay]=pts[i-1],[bx,by]=pts[i],[cx,cy]=pts[i+1];
+  const l1=Math.hypot(bx-ax,by-ay),l2=Math.hypot(cx-bx,cy-by),rr=Math.min(r,l1/2,l2/2);
+  d+=` L${bx-(bx-ax)/l1*rr} ${by-(by-ay)/l1*rr} Q${bx} ${by} ${bx+(cx-bx)/l2*rr} ${by+(cy-by)/l2*rr}`;
+ }
+ const z=pts[pts.length-1];return d+` L${z[0]} ${z[1]}`;
+};
+
+const CHIP={hock:[182,382,'l'],vgems:[432,382,'l'],web:[682,382,'l'],ed:[898,382,'r'],
+ hpc:[177,496,'l'],awoz:[403,496,'r'],ws:[772,525,'c'],redis:[462,770,'c'],cms:[648,770,'c'],
+ pg:[132,915,'c'],mongo:[648,915,'c'],nhl:[220,1086,'c'],ai:[470,1086,'c'],nin:[720,1086,'c'],fb:[968,1086,'c']};
+
+// [edge, arrives at, reverse, chip at arrival, starts with the previous leg]
+const SCENES=[
+ {title:'Three products',min:5.6,lines:['Hockolic, for NHL salary caps and fantasy hockey.','VGems, an AI app for the gem and jewelry trade.','The Vigor wholesale website. One Payload CMS behind all three.'],steps:[]},
+ {c:'red',n:'1',from:'hock',title:'Hockolic opens a fantasy league',lines:['The Spring Boot API finds the league and every player’s','points in Redis. A hit is one read: no CMS call, no SQL.'],
+  steps:[['h1','ng'],['h2','hpc'],['hR','redis',0,'hit'],['wait',.5],['hR','hpc',1],['h2','ng',1],['h1','hock',1,'league + points']]},
+ {c:'red',n:'2',from:'nhl',night:true,title:'3 a.m.: the nightly NHL import',lines:['The API pulls last night’s games into PostgreSQL, counts','every fantasy league’s points, posts the totals to the','CMS and clears the cache.'],
+  steps:[['nH','hpc',0,'last night’s games'],['hP','pg',0,'stats'],['hR','redis',0,'cleared'],['hC','cms',0,'totals']]},
+ {c:'red',n:'3',from:'hpc',fromChip:'weekly job',title:'Weekly injury reports from Claude',lines:['A Python job on the server has Claude read each team’s','injury news. The API saves it, works out LTIR cap relief','and clears the cache. Editors check it in the CMS.'],
+  steps:[['hX','ai',0,'web search'],['wait',.4],['hX','hpc',1,'32 team reports'],['hP','pg',0,'LTIR relief'],['hR','redis',0,'cleared'],['e1','ng'],['e2','cms'],['hC','hpc',1,'review']]},
+ {c:'blue',n:'4',from:'vgems',title:'VGems asks Vigor AI',lines:['awoz-api keeps the conversation in Payload CMS,','then asks Claude or OpenAI and sends the answer back.'],
+  steps:[['v1','ng'],['v2','awoz'],['aC','cms'],['cM','mongo',0,'saved'],['cM','cms',1],['aC','awoz',1],['aX','ai',0,'answer'],['wait',.3],['aX','awoz',1],['v2','ng',1],['v1','vgems',1,'answer']]},
+ {c:'blue',n:'5',from:'awoz',fromChip:'Monday job',title:'Trade shows and exhibitors',lines:['Claude searches the web for gem and jewelry trade shows','and reads each show’s official exhibitor list. They go into','the CMS, and the app reads them through Redis.'],
+  steps:[['aX','ai',0,'web search'],['wait',.3],['aX','awoz',1],['aC','cms',0,'new events'],['cM','mongo',0,'saved'],['v1','ng'],['v2','awoz'],['aR','redis',0,'hit'],['aR','awoz',1],['v2','ng',1],['v1','vgems',1,'trade shows']]},
+ {c:'blue',n:'6',from:'awoz',fromChip:'every 4 hours',title:'Market prices and research',lines:['awoz-api saves metal and oil prices from API Ninjas in the','CMS. On Mondays Claude drafts an article on the week’s','biggest price move, for the team to check and publish.'],
+  steps:[['aN','nin',0,'prices'],['aN','awoz',1],['aC','cms'],['cM','mongo',0,'saved'],['aX','ai',0,'news draft'],['wait',.3],['aX','awoz',1],['aC','cms',0,'draft']]},
+ {c:'blue',n:'7',from:'vgems',title:'A business chat message',lines:['awoz-api saves it in PostgreSQL and announces it on Redis,','so the other person’s open app shows it at once. A push','notification goes out through Firebase too.'],
+  steps:[['v1','ng'],['v2','awoz'],['aP','pg',0,'saved'],['aP','awoz',1],['aR','redis',0,'event'],['aR','awoz',1],['aF','fb',0,'push'],['v2','ng',1,null,1],['v1','vgems',1,'delivered']]},
+ {c:'green',n:'8',from:'web',title:'A buyer opens the Vigor website',lines:['Pages are drawn on the server from CMS content kept for','60 seconds. Logins go through awoz-api, so one account','works in the app and on the website.'],
+  steps:[['w1','ng'],['w2','ws',0,'60 s cache'],['wC','cms'],['cM','mongo'],['cM','cms',1],['wC','ws',1],['wA','awoz',0,'login'],['wA','ws',1],['w2','ng',1],['w1','web',1,'page']]},
+ {c:'amber',n:'9',from:'ed',title:'An editor publishes in Payload CMS',lines:['Claude’s market news drafts wait here until someone checks','them. Publishing saves to MongoDB, and the CMS tells the','website to refresh that page straight away.'],
+  steps:[['e1','ng'],['e2','cms'],['cM','mongo',0,'saved'],['cM','cms',1],['wC','ws',1,'refresh'],['e2','ng',1,null,1],['e1','ed',1,'published']]},
+ {title:'Built with',finale:true,min:7.5,lines:['Spring Boot 4 and Java 21, Payload CMS on Next.js, SwiftUI','iPhone apps, a React and Express website, and PostgreSQL,','MongoDB and Redis on AWS. Claude does the web research.'],steps:[]}
+];
+
+// Layers
+const gField=el('g',{}),gTrack=el('g',{fill:'none',stroke:C.track,'stroke-width':8,'stroke-linecap':'round','stroke-linejoin':'round'}),
+ gLit=el('g',{fill:'none','stroke-width':12,'stroke-linecap':'round','stroke-linejoin':'round'}),gTok=el('g',{}),gNodes=el('g',{}),
+ gPulse=el('g',{fill:'none'}),gChips=el('g',{}),gHead=el('g',{}),gCap=el('g',{});
+
+el('rect',{x:10,y:398,width:1060,height:550,rx:24,fill:C.field},gField);
+el('text',{x:1050,y:938,'text-anchor':'end','font-size':22,fill:C.mute},gField).textContent='AWS · private network';
+
+// Tracks, and a hidden copy of each to measure and follow
+const GEO={};
+for(const k in EDGES){
+ const d=roundPath(EDGES[k].p);
+ el('path',{d},gTrack);
+ const g=el('path',{d,fill:'none',stroke:'none'});GEO[k]=g;EDGES[k].len=g.getTotalLength();
+}
+
+// Nodes
+const NE={};
+for(const n of NODES){
+ const g=el('g',{},gNodes),x0=n.x-n.w/2,y0=n.y-n.h/2;
+ const fill=n.c?C[n.c]:'#fff',ink=n.c?ON[n.c]:C.ink;
+ const r=el('rect',{x:x0,y:y0,width:n.w,height:n.h,rx:n.bar?26:14,fill,stroke:n.c?C[n.c]:C.ink,'stroke-width':n.out?3:4,'stroke-dasharray':n.out?'10 8':'none'},g);
+ let t1,t2;
+ if(n.bar){
+  t1=el('text',{x:540,y:n.y+9,'text-anchor':'middle','font-size':27,'font-weight':800,fill:ink},g);
+  t1.innerHTML='nginx<tspan font-weight="400"> · HTTPS</tspan>';
+ }else if(n.out){
+  t1=el('text',{x:n.x,y:n.y-4,'text-anchor':'middle','font-size':26,'font-weight':800,fill:ink},g);t1.textContent=n.t;
+  t2=el('text',{x:n.x,y:n.y+23,'text-anchor':'middle','font-size':20,fill:ink,opacity:.78},g);t2.textContent=n.s;
+ }else{
+  t1=el('text',{x:n.x,y:n.y-5,'text-anchor':'middle','font-size':n.w>300?32:28,'font-weight':800,fill:ink,'letter-spacing':'-0.01em'},g);t1.textContent=n.t;
+  t2=el('text',{x:n.x,y:n.y+27,'text-anchor':'middle','font-size':22,'font-weight':400,fill:ink,opacity:n.c?.92:.78},g);t2.textContent=n.s;
+ }
+ NE[n.id]={g,r,t1,t2,n};
+}
+
+// Header
+const head=el('g',{},gHead);
+el('text',{x:60,y:104,'font-size':66,'font-weight':800,fill:C.ink,'letter-spacing':'-0.025em'},head).textContent='Three products, one backend';
+el('text',{x:60,y:158,'font-size':29,fill:C.mute},head).textContent='Follow nine flows through the servers behind them.';
+
+// Caption band: progress rail, then one group per scene
+const NSC=SCENES.filter(s=>s.n).length,GAP=10,segW=(960-(NSC-1)*GAP)/NSC,RAIL=[];
+for(let i=0;i<NSC;i++){
+ el('rect',{x:60+i*(segW+GAP),y:1108,width:segW,height:8,rx:4,fill:C.rail},gCap);
+ RAIL.push(el('rect',{x:60+i*(segW+GAP),y:1108,width:0,height:8,rx:4,fill:C[SCENES[i+1].c]},gCap));
+}
+
+// Timeline
+let T=0;const LEGS=[],PULSES=[],CHIPS=[],VISITS=[];
+SCENES.forEach((s,i)=>{
+ s.t0=T;let cur=T+.55,prevStart=cur;
+ if(s.from)PULSES.push({t:cur-.15,id:s.from,c:s.c});
+ if(s.fromChip)CHIPS.push({id:s.from,text:s.fromChip,t:cur-.15,s:i,c:s.c});
+ for(const st of s.steps){
+  if(st[0]==='wait'){cur+=st[1];continue}
+  const [e,to,rev,chip,par]=st,E=EDGES[e],d=Math.max(.34,E.len/700),a=par?prevStart:cur;prevStart=a;
+  const pts=rev?[...E.p].reverse():E.p;
+  const lit=el('path',{d:roundPath(pts),stroke:C[s.c],'stroke-dasharray':E.len,'stroke-dashoffset':E.len,opacity:0},gLit);
+  LEGS.push({e,rev:!!rev,a,b:a+d,s:i,lit});
+  PULSES.push({t:a+d,id:to,c:s.c});
+  if(!N[to].c)VISITS.push({id:to,t:a+d,s:i,c:s.c});
+  if(chip)CHIPS.push({id:to,text:chip,t:a+d,s:i,c:s.c});
+  cur=Math.max(cur,a+d+.1);
+ }
+ s.dur=Math.max(s.min||5.5,(cur-T)+1.9);
+ T+=s.dur;s.t1=T;
+});
+const DURATION=T;
+
+// Captions
+SCENES.forEach(s=>{
+ const g=el('g',{opacity:0},gCap);s.cap=g;
+ let x=60;
+ if(s.n){
+  el('circle',{cx:88,cy:1168,r:28,fill:C[s.c]},g);
+  el('text',{x:88,y:1179,'text-anchor':'middle','font-size':30,'font-weight':800,fill:ON[s.c]},g).textContent=s.n;
+  x=132;
+ }
+ el('text',{x,y:1180,'font-size':38,'font-weight':800,fill:C.ink,'letter-spacing':'-0.015em'},g).textContent=s.title;
+ s.lines.forEach((l,j)=>{el('text',{x:60,y:1232+j*40,'font-size':29,fill:C.ink},g).textContent=l});
+});
+
+// Chips and pulses: a chip gives way to the next one on its station
+for(const c of CHIPS){const nx=CHIPS.filter(o=>o.id===c.id&&o.s===c.s&&o.t>c.t).map(o=>o.t);c.end=nx.length?Math.min(...nx)-.05:SCENES[c.s].t1-.05;
+ const [x,y,al]=CHIP[c.id],g=el('g',{opacity:0},gChips);
+ const tx=el('text',{y:y+8,'font-size':22,'font-weight':800,fill:ON[c.c]},g);tx.textContent=c.text;
+ const w=tx.getComputedTextLength()+28,left=al==='l'?x:al==='r'?x-w:x-w/2;
+ tx.setAttribute('x',left+14);
+ g.insertBefore(el('rect',{x:left,y:y-18,width:w,height:36,rx:18,fill:C[c.c]},g),tx);
+ c.g=g;
+}
+for(const p of PULSES){
+ const n=N[p.id];p.r=el('rect',{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h,rx:n.bar?26:14,stroke:C[p.c],'stroke-width':4,opacity:0},gPulse);
+}
+
+// Tokens
+const POOL=[...Array(26)].map(()=>{const g=el('g',{opacity:0},gTok);el('circle',{r:20,opacity:.22},g);el('circle',{r:12,stroke:'#fff','stroke-width':4},g);return g});
+
+// Finale: every line in its colour, trains looping
+const FIN=SCENES[SCENES.length-1];
+const FINLIT=Object.keys(EDGES).map(k=>el('path',{d:roundPath(EDGES[k].p),stroke:C[EDGES[k].c],'stroke-dasharray':EDGES[k].len,'stroke-dashoffset':EDGES[k].len,opacity:0},gLit));
+const LOOPS=[['hock',['h1','h2','hR'],'redis','red'],['hock',['h1','h2','hC'],'cms','red'],['vgems',['v1','v2','aC','cM'],'mongo','blue'],['vgems',['v1','v2','aX'],'ai','blue'],['web',['w1','w2','wC','cM'],'mongo','green'],['ed',['e1','e2','cM'],'mongo','amber'],['hpc',['hX'],'ai','red'],['awoz',['aN'],'nin','blue'],['awoz',['aF'],'fb','blue']].map(([f,es,to,c],i)=>{
+ const pts=[[N[f].x,N[f].y]];for(const e of es)pts.push(...EDGES[e].p);pts.push([N[to].x,N[to].y]);
+ const seg=[];let L=0;for(let j=1;j<pts.length;j++){const l=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);seg.push([L,l,pts[j-1],pts[j]]);L+=l}
+ return {seg,L,c,off:i*.37};
+});
+const along=(lp,s)=>{for(const [a,l,p,q] of lp.seg){if(s<=a+l){const u=l?(s-a)/l:0;return [p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u]}}const z=lp.seg[lp.seg.length-1][3];return z};
+
+const sceneAt=t=>SCENES.findIndex(s=>t>=s.t0&&t<s.t1);
+const fadeIO=(t,s)=>Math.min(ramp(t,s.t0+.05,.35),s===FIN?1:1-ramp(t,s.t1-.3,.3));
+
+function render(t){
+ t=clamp(t,0,DURATION-1e-3);
+ // Intro reveal
+ const night=SCENES.find(s=>s.night),nd=t>=night.t0&&t<night.t1?Math.min(ramp(t,night.t0,.5),1-ramp(t,night.t1-.5,.5)):0;
+ for(const id in NE){
+  const {g,r,n}=NE[id],a=ease(ramp(t,n.row*.14,.35));
+  g.setAttribute('opacity',(a*(n.row===0?1-.72*nd:1)).toFixed(3));g.setAttribute('transform',`translate(0 ${12*(1-a)})`);
+  if(!n.c){
+   const v=VISITS.find(v=>v.id===id&&t>=v.t&&t<SCENES[v.s].t1-.3);
+   r.setAttribute('stroke',v?C[v.c]:C.ink);r.setAttribute('fill',v?TINT[v.c]:'#fff');r.setAttribute('stroke-width',v?6:(n.out?3:4));
+  }
+ }
+ gField.setAttribute('opacity',ramp(t,0,.4).toFixed(3));
+ gTrack.setAttribute('opacity',ramp(t,.8,.6));
+ // Scene legs
+ let used=0;
+ for(const L of LEGS){
+  const s=SCENES[L.s],E=EDGES[L.e];
+  const p=ease(ramp(t,L.a,L.b-L.a)),vis=t>=L.a&&t<s.t1;
+  L.lit.setAttribute('opacity',vis?(1-ramp(t,s.t1-.35,.3)).toFixed(3):0);
+  L.lit.setAttribute('stroke-dashoffset',(E.len*(1-p)).toFixed(1));
+  if(t>=L.a-.06&&t<=L.b+.06&&used<POOL.length){
+   const tok=POOL[used++],q=GEO[L.e].getPointAtLength(E.len*(L.rev?1-p:p));
+   tok.setAttribute('opacity',Math.min(ramp(t,L.a-.06,.08),1-ramp(t,L.b,.06)).toFixed(3));
+   tok.setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`);tok.setAttribute('fill',C[s.c]);
+  }
+ }
+ // Finale
+ const fd=ramp(t,FIN.t0+.2,1.2);
+ FINLIT.forEach(pth=>{const l=+pth.getAttribute('stroke-dasharray');pth.setAttribute('opacity',t>=FIN.t0?1:0);pth.setAttribute('stroke-dashoffset',(l*(1-ease(fd))).toFixed(1))});
+ if(t>=FIN.t0+.9){
+  const ft=t-FIN.t0-.9;
+  for(const lp of LOOPS){
+   const per=lp.L/430;
+   for(let k=0;k<2;k++){
+    const ph=ft-lp.off-k*per/2;if(ph<0||used>=POOL.length)continue;
+    const u=(ph%per)/per,[x,y]=along(lp,u*lp.L),tok=POOL[used++];
+    tok.setAttribute('opacity',Math.min(ramp(u,0,.04),1-ramp(u,.96,.04)).toFixed(3));tok.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);tok.setAttribute('fill',C[lp.c]);
+   }
+  }
+ }
+ for(let i=used;i<POOL.length;i++)POOL[i].setAttribute('opacity',0);
+ // Chips and pulses
+ for(const c of CHIPS)c.g.setAttribute('opacity',t<c.t||t>=c.end?0:Math.min(ramp(t,c.t,.2),1-ramp(t,c.end-.3,.3)).toFixed(3));
+ for(const p of PULSES){
+  const u=ramp(t,p.t,.6),on=t>=p.t&&u<1;
+  p.r.setAttribute('opacity',on?(.85*(1-u)).toFixed(3):0);
+  const n=N[p.id],g=18*ease(u);
+  p.r.setAttribute('x',n.x-n.w/2-g);p.r.setAttribute('y',n.y-n.h/2-g);p.r.setAttribute('width',n.w+2*g);p.r.setAttribute('height',n.h+2*g);
+ }
+ // Captions and rail
+ SCENES.forEach(s=>s.cap.setAttribute('opacity',t>=s.t0&&t<s.t1?fadeIO(t,s).toFixed(3):0));
+ RAIL.forEach((r,i)=>{const s=SCENES[i+1];r.setAttribute('width',(segW*clamp((t-s.t0)/s.dur)).toFixed(1))});
+}
+window.render=render;window.DURATION=DURATION;window.TIMES=SCENES.map(s=>[s.title,+s.t0.toFixed(2),+s.t1.toFixed(2)]);
+const capture=new URLSearchParams(location.search).has('capture');
+document.fonts.ready.then(()=>{
+ // Fit any name or caption line that runs too wide
+ for(const id in NE){const {t1,n}=NE[id];if(!n.bar){const max=n.w-24;let f=+t1.getAttribute('font-size');while(t1.getComputedTextLength()>max&&f>18){f--;t1.setAttribute('font-size',f)}}}
+ gCap.querySelectorAll('text').forEach(tx=>{let f=+tx.getAttribute('font-size');const x=+tx.getAttribute('x');while(tx.getComputedTextLength()>1020-x&&f>20){f--;tx.setAttribute('font-size',f)}});
+ window.ready=true;
+ if(capture)return render(0);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return render(DURATION-.5);
+ const start=performance.now();
+ const tick=now=>{render(((now-start)/1000)%DURATION);requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+});
+}
+</script>
+</body>
+</html>

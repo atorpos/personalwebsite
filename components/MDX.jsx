@@ -4,6 +4,7 @@ import Icon from '@/components/Icon'
 import MDXHeading from '@/components/MDXHeading'
 import MDXLink from '@/components/MDXLink'
 import MDXButton from '@/components/MDXButton'
+import MDXEmbed from '@/components/MDXEmbed'
 import MDXWide from '@/components/MDXWide'
 import MDXImage from '@/components/MDXImage'
 import Sep from '@/components/Sep'
@@ -17,6 +18,7 @@ const MDXYoutube = dynamic(() => import('@/components/MDXYoutube'))
 const MDX = {
   a: MDXLink,
   Button: MDXButton,
+  Embed: MDXEmbed,
   Wide: MDXWide,
   img: MDXImage,
   Youtube: MDXYoutube,
