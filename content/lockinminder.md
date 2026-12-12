@@ -27,6 +27,8 @@ app:
     - fr
     - zh-Hant
   note: Free download with up to three locks. Pro is a one-time purchase, not a subscription.
+# Snow, and the icon as a present under a Christmas tree, from December 1 to January 6
+holiday: christmas
 offer:
   title: 'Launch offer: LockinMinder Pro, free'
   text: The first 500 people get Pro for free with a one-time App Store code, while codes last.

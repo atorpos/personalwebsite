@@ -112,6 +112,10 @@ module.exports = {
         blink: 'blink-caret .75s steps(17, end) infinite',
         typewriter: 'typing 2s steps(30, end)',
         'spin-slow': 'spin 5s linear infinite',
+        // Christmas lights (components/holiday/ChristmasTree.jsx); each bulb sets its own duration
+        twinkle: 'twinkle 1.5s ease-in-out infinite',
+        'twinkle-bulb': 'twinkle-bulb 1.5s ease-in-out infinite',
+        'star-glow': 'star-glow 3s ease-in-out infinite',
       },
       keyframes: {
         'fade-in': {
@@ -128,6 +132,21 @@ module.exports = {
         },
         'blink-caret': {
           '50%': { opacity: 0 },
+        },
+        // Mostly dim with a short bright flash, like the app's lights
+        twinkle: {
+          '0%, 100%': { opacity: 0.15 },
+          '38%, 62%': { opacity: 0.3 },
+          '50%': { opacity: 1 },
+        },
+        'twinkle-bulb': {
+          '0%, 100%': { opacity: 0.35 },
+          '38%, 62%': { opacity: 0.5 },
+          '50%': { opacity: 1 },
+        },
+        'star-glow': {
+          '0%, 100%': { opacity: 0.5 },
+          '50%': { opacity: 0.9 },
         },
       },
     },

@@ -44,3 +44,15 @@ canonical address and a link preview image (its first image, or `public/og-image
 After a deploy that changes pages, submit `https://www.altawoz.com/sitemap.xml` in
 [Google Search Console](https://search.google.com/search-console) (Google Search and AI Overviews) and
 [Bing Webmaster Tools](https://www.bing.com/webmasters) (Bing, Copilot and ChatGPT search).
+
+## Christmas theme
+
+From **December 1 to January 6** (in each visitor's own time zone) the LockinMinder pages, `/lockinminder` and
+`/lockinminder/redeem`, get snowflakes (six-armed ice crystals that turn as they fall) drifting over the page and a Christmas tree with blinking lights, with the app icon as
+the present under it. It's the same tree as in the LockinMinder app, and it switches itself off after the holidays.
+
+- The product page turns it on with `holiday: christmas` in `content/lockinminder.md`; any page with the `Product`
+  layout can do the same. The pieces are in `components/holiday/` and `lib/holiday.js`.
+- Visitors who prefer reduced motion get the tree with steady lights and no snow.
+- `?holiday=on` (or `off`) at the end of a page's address previews it on any date, e.g. `/lockinminder?holiday=on`.
+  `NEXT_PUBLIC_HOLIDAY_THEME=on` or `off` forces it for the whole site at build time.
