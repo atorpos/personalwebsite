@@ -48,7 +48,7 @@ After a deploy that changes pages, submit `https://www.altawoz.com/sitemap.xml` 
 ## Christmas theme
 
 From **December 1 to January 6** (in each visitor's own time zone) the LockinMinder pages, `/lockinminder` and
-`/lockinminder/redeem`, get snow falling over the page and a Christmas tree with blinking lights, with the app icon as
+`/lockinminder/redeem`, get snowflakes (six-armed ice crystals that turn as they fall) drifting over the page and a Christmas tree with blinking lights, with the app icon as
 the present under it. It's the same tree as in the LockinMinder app, and it switches itself off after the holidays.
 
 - The product page turns it on with `holiday: christmas` in `content/lockinminder.md`; any page with the `Product`
