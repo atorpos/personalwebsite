@@ -12,6 +12,9 @@ import Link from 'next/link'
 import Button from '@/components/Button'
 import Layout from '@/components/Layout'
 import Seo from '@/components/Seo'
+import ChristmasIcon from '@/components/holiday/ChristmasIcon'
+import Snowfall from '@/components/holiday/Snowfall'
+import { useChristmas } from '@/lib/holiday'
 import { getSiteSettings } from '@/lib/payload'
 import { APP_STORE_URL, LAUNCH_CODES, OFFER_CODE_APP, REDEEM_PATH } from '@/lib/lockinminder'
 import {
@@ -197,6 +200,8 @@ const NoCodes = ({ soldOut, availability }) => (
 export default function Redeem({ code, url, status, availability, enabled, qr, site }) {
   const soldOut = status === 'sold-out' || availability?.available === 0
   const unavailable = !enabled || status === 'unavailable'
+  // Snow and a Christmas tree from December 1 to January 6, like the app
+  const isChristmas = useChristmas()
 
   return (
     <>
@@ -235,16 +240,19 @@ export default function Redeem({ code, url, status, availability, enabled, qr, s
           </div>
 
           <div className="order-first mx-auto w-32 lg:order-none lg:w-full lg:max-w-xs">
-            <NextImage
-              src={appIcon}
-              alt="The LockinMinder app icon: a blue combination padlock"
-              className="h-auto w-full drop-shadow-[0_20px_40px_rgba(59,130,246,0.25)]"
-              sizes="(min-width: 1024px) 320px, 128px"
-              priority
-            />
+            <ChristmasIcon isChristmas={isChristmas}>
+              <NextImage
+                src={appIcon}
+                alt="The LockinMinder app icon: a blue combination padlock"
+                className="h-auto w-full drop-shadow-[0_20px_40px_rgba(59,130,246,0.25)]"
+                sizes="(min-width: 1024px) 320px, 128px"
+                priority
+              />
+            </ChristmasIcon>
           </div>
         </div>
       </div>
+      {isChristmas && <Snowfall />}
     </>
   )
 }
