@@ -2,16 +2,29 @@ import React from 'react'
 import Head from 'next/head'
 import NextLink from 'next/link'
 import {
+  FiAward,
+  FiBarChart2,
   FiBell,
+  FiCalendar,
   FiCheck,
   FiChevronDown,
   FiCloud,
+  FiDollarSign,
   FiGlobe,
   FiLock,
   FiMapPin,
+  FiRepeat,
+  FiSearch,
+  FiShare2,
   FiShield,
+  FiSmartphone,
+  FiStar,
+  FiTag,
+  FiUsers,
   FiWatch,
+  FiZap,
 } from 'react-icons/fi'
+import AppNav from '@/components/AppNav'
 import Button from '@/components/Button'
 import ContentRenderer from '@/components/ContentRenderer'
 import Image from '@/components/Image'
@@ -31,15 +44,35 @@ import { getSiteMetaData } from '@/utils/site'
  * app icon into a present under a tree from December 1 to January 6 (lib/holiday.js).
  */
 
-// The `symbol` of a feature (react-icons/fi)
+// The `symbol` of a feature (react-icons/fi). Payload CMS offers the same values
+// (src/personal/options.ts there, appSymbols).
 const symbols = {
   bell: FiBell,
+  calendar: FiCalendar,
+  chart: FiBarChart2,
+  check: FiCheck,
   cloud: FiCloud,
+  dollar: FiDollarSign,
   globe: FiGlobe,
   lock: FiLock,
   map: FiMapPin,
+  people: FiUsers,
+  search: FiSearch,
+  share: FiShare2,
   shield: FiShield,
+  smartphone: FiSmartphone,
+  star: FiStar,
+  ticket: FiTag,
+  trade: FiRepeat,
+  trophy: FiAward,
   watch: FiWatch,
+  zap: FiZap,
+}
+
+// "$2.99" -> "2.99", for the offers in the structured data
+const toPrice = (text) => {
+  const match = String(text || '').match(/\d+(?:[.,]\d+)?/)
+  return match ? match[0].replace(',', '.') : null
 }
 
 const Section = ({ id, title, children, className = '' }) => (
@@ -55,11 +88,13 @@ const Section = ({ id, title, children, className = '' }) => (
 // Kept apart, so that Button's sibling spacing (peer-even) doesn't apply inside a flex row
 const Actions = ({ app, offer, offerLabel }) => (
   <div className="flex flex-wrap items-center gap-6">
-    <div>
-      <Button href={app.appStoreUrl} size="md">
-        Download on the App Store
-      </Button>
-    </div>
+    {app.appStoreUrl && (
+      <div>
+        <Button href={app.appStoreUrl} size="md">
+          Download on the App Store
+        </Button>
+      </div>
+    )}
     {offer && (
       <NextLink
         href={offer.href}
@@ -71,31 +106,67 @@ const Actions = ({ app, offer, offerLabel }) => (
   </div>
 )
 
-const ProductJsonLd = ({ app, title, description, steps, features, faq, pageUrl, site }) => {
+const ProductJsonLd = ({
+  app,
+  title,
+  description,
+  steps,
+  features,
+  screenshots,
+  plans,
+  faq,
+  pageUrl,
+  site,
+}) => {
   const { siteUrl, authorName } = getSiteMetaData(site)
   const url = pageUrl.split(/[?#]/)[0]
+  const storeUrl = app.appStoreUrl || url
+
+  // One offer per plan (e.g. the free app and the subscription), or free to download
+  const offers = plans.length
+    ? plans
+        .map((plan) => ({ plan, price: toPrice(plan.price) }))
+        .filter(({ price }) => price !== null)
+        .map(({ plan, price }) => ({
+          '@type': 'Offer',
+          name: plan.name,
+          price,
+          priceCurrency: 'USD',
+          url: storeUrl,
+          ...(plan.period && {
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              price,
+              priceCurrency: 'USD',
+              billingDuration: /year/i.test(plan.period) ? 'P1Y' : 'P1M',
+            },
+          }),
+        }))
+    : [{ '@type': 'Offer', price: '0', priceCurrency: 'USD', url: storeUrl }]
 
   const application = {
     '@type': 'MobileApplication',
     '@id': `${url}#app`,
     name: app.name || title,
-    description,
+    description: app.summary || description,
     url,
     ...(app.image?.src && { image: toAbsoluteUrl(app.image.src, siteUrl) }),
-    screenshot: steps
-      .map((step) => step.image?.src && toAbsoluteUrl(step.image.src, siteUrl))
+    screenshot: [...screenshots, ...steps.map((step) => step.image)]
+      .map((image) => image?.src && toAbsoluteUrl(image.src, siteUrl))
       .filter(Boolean),
     applicationCategory: app.category,
     operatingSystem: app.operatingSystem,
-    installUrl: app.appStoreUrl,
-    downloadUrl: app.appStoreUrl,
-    sameAs: [app.appStoreUrl],
+    ...(app.appStoreUrl && {
+      installUrl: app.appStoreUrl,
+      downloadUrl: app.appStoreUrl,
+      sameAs: [app.appStoreUrl],
+    }),
     ...(app.released && { datePublished: app.released }),
-    ...(app.languages && { inLanguage: app.languages }),
+    ...(app.languages?.length > 0 && { inLanguage: app.languages }),
+    ...(app.keywords?.length > 0 && { keywords: app.keywords.join(', ') }),
     featureList: features.map((feature) => feature.title).filter(Boolean),
     author: { '@type': 'Person', '@id': `${siteUrl}/#person`, name: authorName, url: siteUrl },
-    // Free to download; Pro is an in-app purchase
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: app.appStoreUrl },
+    offers,
   }
 
   const questions = faq.length > 0 && {

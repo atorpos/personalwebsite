@@ -16,6 +16,10 @@ module.exports = {
     '/sitemap-photos.xml',
     '/photos',
     '/photos/*',
+    // The apps' sites from the CMS have theirs too (pages/sitemap-apps.xml.js), and /llms-full.txt
+    // is for AI assistants, not a page
+    '/sitemap-apps.xml',
+    '/llms-full.txt',
     // Pages kept out of search results (`noindex: true`): the theme's demo pages and "not found"
     '/index-2',
     '/index-3',
@@ -28,6 +32,6 @@ module.exports = {
     '*/page/1',
   ],
   robotsTxtOptions: {
-    additionalSitemaps: [`${siteUrl}/sitemap-photos.xml`],
+    additionalSitemaps: [`${siteUrl}/sitemap-photos.xml`, `${siteUrl}/sitemap-apps.xml`],
   },
 }
