@@ -56,7 +56,7 @@ const Paging = ({ totalPages, currentPage, slug, infinite = false }) => {
             key={`p-${page}`}
             href={slug.concat('page', page).join('/')}
             className={classNames(
-              'mx-2 inline-block px-3 py-1 hover:border-transparent hover:bg-omega-600',
+              'mx-2 inline-block rounded-lg px-3 py-1 hover:border-transparent hover:bg-omega-600',
               currentPage == page
                 ? 'bg-omega-700 text-white'
                 : 'border border-omega-700 bg-transparent text-alpha'

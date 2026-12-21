@@ -32,6 +32,7 @@ import JsonLd from '@/components/JsonLd'
 import Reveal from '@/components/Reveal'
 import ChristmasIcon from '@/components/holiday/ChristmasIcon'
 import Snowfall from '@/components/holiday/Snowfall'
+import TextureCard from '@/components/cult/TextureCard'
 import { useChristmas } from '@/lib/holiday'
 import { toAbsoluteUrl } from '@/utils/index'
 import { getSiteMetaData } from '@/utils/site'
@@ -292,14 +293,14 @@ const Layout = ({
 
         {/* Launch offer */}
         {offer && (
-          <section className="mx-5 mb-16 flex flex-col gap-6 bg-gradient-to-r from-alpha-100 via-alpha to-beta p-6 text-omega-900 md:mx-10 md:flex-row md:items-center md:justify-between md:p-8 lg:mx-20">
+          <section className="mx-5 mb-16 flex flex-col gap-6 rounded-[24px] bg-gradient-to-r from-alpha-100 via-alpha to-beta p-6 text-omega-900 md:mx-10 md:flex-row md:items-center md:justify-between md:p-8 lg:mx-20">
             <div>
               <p className="m-0 text-xl font-bold md:text-2xl">{offer.title}</p>
               {offer.text && <p className="m-0 mt-1 text-omega-800">{offer.text}</p>}
             </div>
             <NextLink
               href={offer.href}
-              className="inline-flex shrink-0 items-center justify-center bg-omega-900 px-6 py-3 font-mono text-white no-underline hover:bg-black"
+              className="inline-flex shrink-0 items-center justify-center rounded-[12px] bg-omega-900 px-6 py-3 text-sm font-medium text-white no-underline transition-colors hover:bg-black"
             >
               {offer.label}
             </NextLink>
@@ -318,13 +319,15 @@ const Layout = ({
                     key={feature.title || i}
                     animation="fade-in slide-in-bottom"
                     delay={(i % 3) * 100}
-                    className="border border-omega-700 bg-omega-800/40 p-6"
+                    className="flex"
                   >
-                    <Symbol className="mb-4 h-8 w-8 text-alpha" aria-hidden="true" />
-                    <h3 className="m-0 mb-2 text-xl text-white lg:text-xl">{feature.title}</h3>
-                    <div className="prose prose-invert prose-p:my-0 prose-p:text-base prose-p:text-omega-300 prose-strong:text-omega-100">
-                      <ContentRenderer source={feature} />
-                    </div>
+                    <TextureCard className="w-full" contentClassName="p-6">
+                      <Symbol className="mb-4 h-8 w-8 text-alpha" aria-hidden="true" />
+                      <h3 className="m-0 mb-2 text-xl text-white lg:text-xl">{feature.title}</h3>
+                      <div className="prose prose-invert prose-p:my-0 prose-p:text-base prose-p:text-omega-300 prose-strong:text-omega-100">
+                        <ContentRenderer source={feature} />
+                      </div>
+                    </TextureCard>
                   </Reveal>
                 )
               })}

@@ -83,6 +83,12 @@ After a deploy that changes pages, submit `https://www.altawoz.com/sitemap.xml` 
 [Google Search Console](https://search.google.com/search-console) (Google Search and AI Overviews) and
 [Bing Webmaster Tools](https://www.bing.com/webmasters) (Bing, Copilot and ChatGPT search).
 
+## cult-ui components
+
+The buttons, cards, count-up figures and the light behind the home page are ported from
+[cult-ui](https://github.com/nolly-studio/cult-ui) (MIT License). `components/cult/README.md` lists what came from
+where, how to add another one, and the license, which has to stay with the code.
+
 ## Christmas theme
 
 From **December 1 to January 6** (in each visitor's own time zone) the LockinMinder pages, `/lockinminder` and

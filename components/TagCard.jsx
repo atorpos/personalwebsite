@@ -5,8 +5,8 @@ const TagCard = (tag) => (
   <Link
     href={tag.slug.join('/')}
     className={classNames(
-      'bg-gradient-omega-900 group prose prose-zinc dark:prose-invert',
-      'border-l border-transparent transition-colors hover:border-omega-500'
+      'bg-gradient-omega-900 group prose prose-zinc overflow-hidden rounded-xl dark:prose-invert',
+      'ring-1 ring-inset ring-white/5'
     )}
   >
     <div className="flex h-full items-stretch justify-between">

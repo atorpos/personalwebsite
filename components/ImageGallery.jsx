@@ -58,7 +58,7 @@ const ImageGallery = (props) => {
       {images.slice(0, thumbsToShow).map((image, i) => (
         <div
           key={i}
-          className={classNames('group relative', {
+          className={classNames('group relative overflow-hidden rounded-[18px]', {
             'col-span-3 row-span-3': i === 0 && thumbsToShow > 1,
             'col-span-full row-span-full': i === 0 && thumbsToShow === 1,
           })}

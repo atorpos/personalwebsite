@@ -112,6 +112,8 @@ module.exports = {
         blink: 'blink-caret .75s steps(17, end) infinite',
         typewriter: 'typing 2s steps(30, end)',
         'spin-slow': 'spin 5s linear infinite',
+        // The light behind the home page (components/cult/GradientAnimation.jsx)
+        'gradient-fade': 'gradient-fade 14s ease-in-out infinite',
         // Christmas lights (components/holiday/ChristmasTree.jsx); each bulb sets its own duration
         twinkle: 'twinkle 1.5s ease-in-out infinite',
         'twinkle-bulb': 'twinkle-bulb 1.5s ease-in-out infinite',
@@ -121,6 +123,10 @@ module.exports = {
         'fade-in': {
           '0%': { opacity: 0 },
           '100%': { opacity: 1 },
+        },
+        'gradient-fade': {
+          '0%, 100%': { opacity: 0.15 },
+          '50%': { opacity: 1 },
         },
         'grow-in': {
           '0%': { transform: 'scale(0)' },

@@ -1,50 +1,40 @@
 import React from 'react'
-import classNames from 'clsx'
 import { BiStar, BiGitRepoForked } from 'react-icons/bi'
+import TextureCard from '@/components/cult/TextureCard'
 
-const DateComponent = (props) => {
-  const { stars, forks, name, owner, description, url, language, className } = props
-
-  if (!name) return null
-
-  return (
+const RepositoryCard = ({ stars, forks, name, owner, description, url, language, className }) =>
+  name ? (
     <a
       href={url}
-      aria-label={name}
       target="_blank"
       rel="noreferrer noopener"
-      className={classNames(
-        'group prose flex h-full flex-col no-underline',
-        'bg-gradient-to-br from-alpha-100 via-alpha to-beta',
-        className
-      )}
+      className="not-prose group block h-full rounded-[24px] no-underline"
     >
-      <div className="p-4 md:p-6">
-        <h6 className="text-accent">
-          <span className="text-omega-900">{owner}/</span>
-          {name}
-        </h6>
-        <div>{description}</div>
-      </div>
-      <div
-        className={classNames(
-          'mt-auto flex justify-between px-4 py-3 font-mono font-bold md:px-6',
-          'border-t border-beta bg-white',
-          'group-hover:bg-gradient-omega-900 border-b border-b-transparent transition-colors duration-300 group-hover:border-b-omega-800 group-hover:text-white'
-        )}
-      >
-        <div className="flex items-center">{language}</div>
-        <div className="flex items-center">
-          <BiStar className="mr-1 text-yellow-500" />
-          {stars}
+      <TextureCard className={`h-full ${className || ''}`} contentClassName="flex flex-col">
+        <div className="p-5 md:p-6">
+          <h6 className="break-words text-omega-100 transition-colors group-hover:text-alpha">
+            <span className="mb-1 block text-sm font-normal text-omega-400">{owner} /</span>
+            {name}
+          </h6>
+          {description && (
+            <p className="mt-2 text-base text-omega-300 md:text-base">{description}</p>
+          )}
         </div>
-        <div className="flex items-center">
-          <BiGitRepoForked className="mr-1 text-beta" />
-          {forks}
+        <div className="mt-auto flex items-center gap-5 border-t border-omega-700/60 px-5 py-3 text-sm text-omega-400 md:px-6">
+          {language && <span className="mr-auto">{language}</span>}
+          <span className="flex items-center">
+            <BiStar className="mr-1 text-yellow-500" aria-hidden="true" />
+            <span className="sr-only">Stars: </span>
+            {stars}
+          </span>
+          <span className="flex items-center">
+            <BiGitRepoForked className="mr-1 text-beta-400" aria-hidden="true" />
+            <span className="sr-only">Forks: </span>
+            {forks}
+          </span>
         </div>
-      </div>
+      </TextureCard>
     </a>
-  )
-}
+  ) : null
 
-export default DateComponent
+export default RepositoryCard

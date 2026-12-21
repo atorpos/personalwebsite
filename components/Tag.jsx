@@ -12,9 +12,9 @@ const Tag = (props) => {
   return (
     <Component
       className={classNames(
-        'inline-block select-none px-3 py-1 uppercase no-underline',
-        'bg-beta/10 text-beta',
-        isLinked && 'hover:bg-beta/20',
+        'inline-block select-none rounded-md px-2.5 py-1 uppercase no-underline',
+        'bg-beta/10 text-beta-300 ring-1 ring-inset ring-beta/20',
+        isLinked && 'transition-colors hover:bg-beta/20',
         className
       )}
       href={href}
