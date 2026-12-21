@@ -53,12 +53,3 @@ This image is wrapper inside the `<Wide />` component.
 > The image depicts a close-up view of the moon against a black background. The moon appears in a phase where it is partially illuminated, showing a mix of lighter and darker areas that reveal its surface features, such as craters and maria. The overall color of the moon is a warm tone, likely due to atmospheric conditions during the photograph's capture. There are no people in the image, and I cannot access EXIF data or any details about the capture settings. If you have any specific questions about the moon or photography, feel free to ask!
 
 ---
-
-
-### Newsletter
-
-Hey there, fellow earthling! Ever feel like your inbox is a desolate wasteland of spam and sales pitches? Well, buckle up, because joining our email letter is like strapping into a rocket ship headed straight for the fun zone! Imagine getting updates that are actually worth the pixels they're displayed on—hilarious anecdotes, mind-blowing insights, and maybe even a discount or two (because we're not monsters). Plus, you'll be part of an exclusive club where the only thing more frequent than our emails is our wit. Go on, hit that subscribe button. Your future self will thank you, probably with a chuckle.
-
-
-<Newsletter className="bg-omega-800 p-10" />
----

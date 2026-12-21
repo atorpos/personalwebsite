@@ -8,7 +8,6 @@ import Tag from '@/components/Tag'
 import Date from '@/components/Date'
 import ImageGallery from '@/components/ImageGallery'
 import Sep from '@/components/Sep'
-import Newsletter from '@/components/Newsletter'
 import { toAbsoluteUrl } from '@/utils/index'
 import { getSiteMetaData } from '@/utils/site'
 import authorImage from '../public/author-profile-picture.jpg'
@@ -98,12 +97,6 @@ const Layout = ({
               {/* Posts from Payload CMS come as rich text, Markdown posts as compiled MDX */}
               {richText ? <RichText content={richText} /> : <ContentRenderer source={content} />}
             </div>
-          </div>
-
-          <Sep line className="my-20" />
-
-          <div className="mx-auto max-w-lg">
-            <Newsletter className="text-center" />
           </div>
         </div>
       </div>

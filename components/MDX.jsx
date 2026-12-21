@@ -9,7 +9,6 @@ import MDXWide from '@/components/MDXWide'
 import MDXImage from '@/components/MDXImage'
 import Sep from '@/components/Sep'
 import TipJar from '@/components/TipJar'
-import Newsletter from '@/components/Newsletter'
 import Typewriter from '@/components/Typewriter'
 import MDXPageTitle from '@/components/MDXPageTitle'
 
@@ -26,7 +25,6 @@ const MDX = {
   Icon,
   Typewriter,
   TipJar,
-  Newsletter,
   Sep,
   h1: (props) => <MDXHeading as="h1" {...props} />,
   h2: (props) => <MDXHeading as="h2" {...props} />,

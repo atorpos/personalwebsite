@@ -41,12 +41,3 @@ API Response:
   ```
 
 ---
-
-
-### Newsletter
-
-Hey there, fellow earthling! Ever feel like your inbox is a desolate wasteland of spam and sales pitches? Well, buckle up, because joining our email letter is like strapping into a rocket ship headed straight for the fun zone! Imagine getting updates that are actually worth the pixels they're displayed on—hilarious anecdotes, mind-blowing insights, and maybe even a discount or two (because we're not monsters). Plus, you'll be part of an exclusive club where the only thing more frequent than our emails is our wit. Go on, hit that subscribe button. Your future self will thank you, probably with a chuckle.
-
-
-<Newsletter className="bg-omega-800 p-10" />
----

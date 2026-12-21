@@ -27,6 +27,44 @@ change it; declining afterwards deletes the cookies. Advertising features stay o
 
 Without `NEXT_PUBLIC_GA_ID` there is no banner and nothing is sent. `npm run dev` never sends anything.
 
+## Contact form
+
+The form on `/contact` (its questions are in `content/contact-form.json`) emails each message to you, with the
+visitor's address as Reply-To, so replying answers them. It sends over SMTP with the same settings as the CMS and
+awoz-api, e.g. through Amazon SES (`pages/api/contact-form.js`, `lib/contact-form.js`, `lib/smtp.js`):
+
+1. **Verify the sender's domain** in SES: _Configuration → Identities → Create identity → Domain_, with Easy DKIM, and
+   add the DNS records it shows. If the CMS already sends from that domain, it's done.
+2. **Create SMTP credentials** in SES: _SMTP settings → Create SMTP credentials_ (or reuse the CMS's). They aren't AWS
+   access keys, and only work in that SES region.
+3. **Set them for the website**, in `.env` (Docker) or the hosting's environment variables, then rebuild or restart:
+
+   ```bash
+   SMTP_HOST=email-smtp.<region>.amazonaws.com   # the SMTP endpoint SES shows
+   SMTP_USERNAME=…
+   SMTP_PASSWORD=…
+   EMAIL_FROM_ADDRESS=noreply@altawoz.com        # on the domain verified in step 1
+   EMAIL_FROM_NAME=Oskar Wong
+   CONTACT_FORM_TO=you@example.com               # optional, default: the email in theme.config.js
+   ```
+
+   STARTTLS on port 587 is used and the server's certificate checked, never falling back to an unencrypted
+   connection. For port 465, add `SMTP_PORT=465` and `SMTP_SECURITY=tls`.
+
+4. **While SES is in its sandbox**, it only sends to verified addresses: verify `CONTACT_FORM_TO` (or the site's
+   email) under _Identities_, or request production access. The visitors' addresses are only Reply-To, so they don't
+   need verifying.
+
+To check it, send yourself a message from `/contact`. If it doesn't arrive, the website's log (`docker logs
+personalweb`) says why: `Contact form: can't send emails: …` names a missing setting, and `Contact form: the mail
+server didn't take the email: …` gives the server's answer (`535 Authentication Credentials Invalid`: wrong
+credentials, or from another region; `554 Message rejected: Email address is not verified`: the sender's domain or,
+in the sandbox, the recipient isn't verified). Visitors then see that the message couldn't be sent, with the site's
+email address to write to instead.
+
+Against spam, the form has a hidden field that bots fill in (their messages are dropped), and it takes at most 5
+messages from one address in 15 minutes and 50 in all.
+
 ## Search engines and AI assistants
 
 Every page is rendered as HTML when the site is built, so search engines and AI assistants can read it without running

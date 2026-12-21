@@ -109,11 +109,10 @@ export const config = {
   convertKit: {
     tipUrl: 'https://www.altawoz.com/',
   },
+  // The questions of the Contact page's form. Where its emails go and come from is set on the server:
+  // CONTACT_FORM_TO and the SMTP settings (README: "Contact form")
   contactForm: {
     inputs: require('./content/contact-form.json'),
-    recipient: 'RECIPIENT@EXAMPLE.com',
-    sender: 'SENDER@EXAMPLE.com',
-    subject: 'EMAIL NOTIFICATION SUBJECT',
   },
 }
 

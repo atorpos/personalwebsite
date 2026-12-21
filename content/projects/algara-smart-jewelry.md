@@ -178,11 +178,6 @@ To view features right from your wristwatch, we’ve been working hard to seamle
 
 ---
 
-### Newsletter
-
-<Newsletter className="bg-omega-800 p-10" />
----
-
 ### Links
 
 THere is our cloud funding link:.

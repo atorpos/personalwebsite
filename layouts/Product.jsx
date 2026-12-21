@@ -37,11 +37,13 @@ import { toAbsoluteUrl } from '@/utils/index'
 import { getSiteMetaData } from '@/utils/site'
 
 /**
- * A product page for an app, e.g. /lockinminder (content/lockinminder.md): what it does, how it
- * works, privacy, pricing, questions and answers, with the App Store link throughout. Its
- * frontmatter `app` describes the app for search engines (schema.org MobileApplication), `faq`
- * becomes a FAQPage, and `offer` adds a launch offer. `holiday: christmas` adds snow and turns the
- * app icon into a present under a tree from December 1 to January 6 (lib/holiday.js).
+ * A product page for an app, e.g. /lockinminder (content/lockinminder.md), or an app's site from
+ * Payload CMS, e.g. /hockolic (lib/payload/apps.js): what it does, screenshots, how it works,
+ * privacy, pricing, questions and answers, with the App Store link throughout. Its frontmatter
+ * `app` describes the app for search engines (schema.org MobileApplication, with an offer per
+ * plan), `faq` becomes a FAQPage, `offer` adds a launch offer, and `appNav` the app's menu.
+ * `holiday: christmas` adds snow and turns the app icon into a present under a tree from December 1
+ * to January 6 (lib/holiday.js).
  */
 
 // The `symbol` of a feature (react-icons/fi). Payload CMS offers the same values
@@ -214,6 +216,8 @@ const Layout = ({
   faqTitle = 'Questions and answers',
   faq = [],
   download,
+  appNav,
+  screenshots = [],
   holiday,
   pageUrl,
   site,
@@ -238,12 +242,16 @@ const Layout = ({
         description={seo.description || description}
         steps={steps}
         features={features}
+        screenshots={screenshots}
+        plans={pricing?.plans || []}
         faq={faq}
         pageUrl={pageUrl}
         site={site}
       />
 
       <div className="w-full">
+        <AppNav nav={appNav} />
+
         {/* Hero */}
         <section className="grid items-center gap-10 px-5 pt-10 pb-16 md:px-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:px-20 lg:pt-16">
           <div>
@@ -260,18 +268,20 @@ const Layout = ({
             </div>
             {app.note && <p className="mt-6 text-sm text-omega-400 md:text-base">{app.note}</p>}
           </div>
-          {app.image?.src && (
+          {(app.heroImage || app.image)?.src && (
             <div className="order-first mx-auto w-40 md:w-56 lg:order-none lg:w-full lg:max-w-sm">
               <ChristmasIcon isChristmas={isChristmas}>
                 <Image
-                  src={app.image.src}
-                  width={app.image.width}
-                  height={app.image.height}
-                  alt={app.image.alt || ''}
+                  src={(app.heroImage || app.image).src}
+                  width={(app.heroImage || app.image).width}
+                  height={(app.heroImage || app.image).height}
+                  alt={(app.heroImage || app.image).alt || ''}
                   animation="fade-in zoom-out"
                   // Over the tree, the icon's glow mustn't stop at a hard edge
                   wrapperClassName={isChristmas ? 'overflow-visible' : undefined}
-                  className="h-auto w-full drop-shadow-[0_24px_48px_rgba(59,130,246,0.3)]"
+                  className={`h-auto w-full drop-shadow-[0_24px_48px_rgba(59,130,246,0.3)] ${
+                    app.heroImage ? '' : 'rounded-[22%]'
+                  }`}
                   sizes="(min-width: 1024px) 384px, 224px"
                   priority
                 />
@@ -319,6 +329,34 @@ const Layout = ({
                 )
               })}
             </div>
+          </Section>
+        )}
+
+        {/* Screenshots */}
+        {screenshots.length > 0 && (
+          <Section id="screenshots" title="Screenshots">
+            <ul className="m-0 -mx-5 flex snap-x snap-mandatory list-none gap-6 overflow-x-auto px-5 pb-4 md:-mx-10 md:px-10 lg:-mx-20 lg:px-20">
+              {screenshots.map((shot, i) => (
+                <li key={shot.src} className="m-0 w-60 shrink-0 snap-start p-0 md:w-64">
+                  <figure className="m-0">
+                    <Image
+                      src={shot.src}
+                      width={shot.width}
+                      height={shot.height}
+                      alt={shot.alt || shot.caption || ''}
+                      className="h-auto w-full rounded-[2rem] border border-omega-700"
+                      sizes="256px"
+                      {...(i < 2 && { priority: true })}
+                    />
+                    {shot.caption && (
+                      <figcaption className="mt-3 text-sm text-omega-400">
+                        {shot.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                </li>
+              ))}
+            </ul>
           </Section>
         )}
 
@@ -384,6 +422,47 @@ const Layout = ({
             <div className="prose prose-invert max-w-4xl prose-p:text-omega-300 prose-strong:text-white prose-table:my-8 [&_table]:block [&_table]:overflow-x-auto md:[&_table]:table">
               <ContentRenderer source={pricing} />
             </div>
+            {pricing.plans?.length > 0 && (
+              <div className="mt-10 grid max-w-5xl gap-6 md:grid-cols-2">
+                {pricing.plans.map((plan) => (
+                  <div
+                    key={plan.name}
+                    className={`flex flex-col rounded-[1.75rem] border bg-omega-800/60 p-7 md:p-8 ${
+                      plan.highlighted ? 'border-alpha' : 'border-omega-700'
+                    }`}
+                  >
+                    <h3 className="m-0 text-2xl text-white">{plan.name}</h3>
+                    <p className="m-0 mt-4 text-white">
+                      <span className="text-4xl font-bold md:text-5xl">{plan.price}</span>
+                      {plan.period && (
+                        <span className="ml-2 text-lg text-omega-400">{plan.period}</span>
+                      )}
+                    </p>
+                    {plan.alternative && (
+                      <p className="m-0 mt-3 text-lg font-bold text-omega-100">
+                        {plan.alternative}
+                      </p>
+                    )}
+                    <hr className="my-6 border-omega-700" />
+                    <ul className="m-0 flex list-none flex-col gap-4 p-0">
+                      {plan.features.map((feature) => (
+                        <li key={feature} className="m-0 p-0 text-omega-100">
+                          <FiCheck
+                            className="mb-1 block h-5 w-5 text-[#34c759]"
+                            aria-hidden="true"
+                          />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                    {plan.note && <p className="m-0 mt-6 text-sm text-omega-400">{plan.note}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+            {pricing.footnote && (
+              <p className="mt-6 mb-0 max-w-4xl text-sm text-omega-400">{pricing.footnote}</p>
+            )}
           </Section>
         )}
 
