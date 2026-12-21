@@ -101,18 +101,6 @@ This will render the TipJar component:
 
 ---
 
-### Newsletter
-
-The theme is integrated with [ConvertKit](https://convertkit.com?lmref=CeGsMw&utm_campaign=documentation) to grow your email list of subscribers. By creating an email list, you can notify your subscribers when you publish new blog posts or market and sell your digital products to your subscribers. The newsletter component is
-
-```md
-<Newsletter className="bg-omega-800 p-10" />
-```
-This will render the Newsletter component:
-
-<Newsletter className="bg-omega-800 p-10" />
----
-
 ### Images
 
 To add an image, add an exclamation mark (!), followed by alt text in brackets, and the path or URL to the image asset in parentheses. You can optionally add a title in quotation marks after the path or URL.
