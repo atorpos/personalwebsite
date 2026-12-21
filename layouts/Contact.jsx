@@ -49,26 +49,23 @@ const Contact01 = ({ main = {} }) => {
     clearErrors,
   } = methods
 
+  // pages/api/contact-form.js emails it; its error says what to correct, or how else to reach me
   const onSubmit = async (data) => {
+    let message = "Your message couldn't be sent. Please check your connection and try again."
     try {
-      const res = await fetch(`/api/contact-form`, {
+      const res = await fetch('/api/contact-form', {
         method: 'POST',
         body: JSON.stringify(data),
-        headers: new Headers({
-          'Content-Type': 'application/json',
-          credentials: 'same-origin',
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
       })
-      if (res.status === 201) {
-        return true
-      }
-      const json = await res.json()
-      if (json.error) {
-        throw json.error
-      }
-    } catch (error) {
-      setError('service', { type: 'serviceSideError', message: error })
+      if (res.ok) return
+      const json = await res.json().catch(() => ({}))
+      if (json.error) message = json.error
+    } catch {
+      // Offline, or the server didn't answer: the message above
     }
+    setError('service', { type: 'serviceSideError', message })
   }
 
   React.useEffect(() => {
@@ -92,6 +89,13 @@ const Contact01 = ({ main = {} }) => {
         >
           <FormProvider {...methods}>
             <form onSubmit={handleSubmit(onSubmit)}>
+              {/* People never see this field, so leave it empty; bots that fill in every field don't */}
+              <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                <label>
+                  Fax
+                  <input type="text" tabIndex={-1} autoComplete="off" {...register('fax')} />
+                </label>
+              </div>
               <div className="relative overflow-hidden shadow">
                 {isSubmitSuccessful && <SuccessMessage />}
                 <div className="bg-gradient-omega-900">
