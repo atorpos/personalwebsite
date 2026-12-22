@@ -40,7 +40,7 @@ const TipJar = (props) => {
   return (
     <div
       className={classNames(
-        'my-8 flex flex-wrap items-center justify-around p-3 px-4',
+        'my-8 flex flex-wrap items-center justify-around rounded-[20px] p-3 px-4',
         'bg-gradient-to-r from-alpha-100 via-alpha to-beta',
         className
       )}

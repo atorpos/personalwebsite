@@ -9,6 +9,7 @@ import FormSelect from '@/components/FormSelect'
 import FormCheckbox from '@/components/FormCheckbox'
 import FormRadio from '@/components/FormRadio'
 import Button from '@/components/Button'
+import TextureCard from '@/components/cult/TextureCard'
 import { SlCheck } from 'react-icons/sl'
 import { config } from '../theme.config'
 
@@ -83,60 +84,62 @@ const Contact01 = ({ main = {} }) => {
         >
           <ContentRenderer source={main} />
         </Reveal>
-        <Reveal
-          animation="fade-in zoom-in"
-          className="md:with-back-plate max-w-3xl border border-omega-700 md:before:bg-omega-700"
-        >
-          <FormProvider {...methods}>
-            <form onSubmit={handleSubmit(onSubmit)}>
-              {/* People never see this field, so leave it empty; bots that fill in every field don't */}
-              <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-                <label>
-                  Fax
-                  <input type="text" tabIndex={-1} autoComplete="off" {...register('fax')} />
-                </label>
-              </div>
-              <div className="relative overflow-hidden shadow">
-                {isSubmitSuccessful && <SuccessMessage />}
-                <div className="bg-gradient-omega-900">
-                  {inputs?.map(({ legend, columns, fields }, i) => (
-                    <fieldset key={i} className="border-b border-dashed border-omega-700">
-                      <div className="bg-omega-800 p-5">
-                        <legend className="m-0 p-0">{legend}</legend>
-                      </div>
-                      <div
-                        className={classNames('grid gap-2 p-5', {
-                          'md:grid-cols-2': columns === 2,
-                          'md:grid-cols-3': columns === 3,
-                        })}
-                      >
-                        {fields.map((input, j) => {
-                          const Component = FormComponent[input.type]
-                          return input.type && Component ? (
-                            <div key={(input.id || input.name) + j} className="flex items-center">
-                              <Component {...input} {...register(input.id || input.name)} />
-                            </div>
-                          ) : null
-                        })}
-                      </div>
-                    </fieldset>
-                  ))}
+        <Reveal animation="fade-in zoom-in" className="max-w-3xl">
+          <TextureCard contentClassName="overflow-hidden">
+            <FormProvider {...methods}>
+              <form onSubmit={handleSubmit(onSubmit)}>
+                {/* People never see this field, so leave it empty; bots that fill in every field don't */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] h-px w-px overflow-hidden"
+                >
+                  <label>
+                    Fax
+                    <input type="text" tabIndex={-1} autoComplete="off" {...register('fax')} />
+                  </label>
                 </div>
-                <div className="bg-omega-900 px-4 pt-6 pb-8 text-left md:px-8">
-                  <ErrorMessage errors={errors} name="service" />
-                  <Button
-                    as="button"
-                    type="submit"
-                    size="sm"
-                    className="w-full sm:w-1/3"
-                    disabled={isSubmitting}
-                  >
-                    Submit
-                  </Button>
+                <div className="relative overflow-hidden shadow">
+                  {isSubmitSuccessful && <SuccessMessage />}
+                  <div className="bg-gradient-omega-900">
+                    {inputs?.map(({ legend, columns, fields }, i) => (
+                      <fieldset key={i} className="border-b border-dashed border-omega-700">
+                        <div className="bg-omega-800 p-5">
+                          <legend className="m-0 p-0">{legend}</legend>
+                        </div>
+                        <div
+                          className={classNames('grid gap-2 p-5', {
+                            'md:grid-cols-2': columns === 2,
+                            'md:grid-cols-3': columns === 3,
+                          })}
+                        >
+                          {fields.map((input, j) => {
+                            const Component = FormComponent[input.type]
+                            return input.type && Component ? (
+                              <div key={(input.id || input.name) + j} className="flex items-center">
+                                <Component {...input} {...register(input.id || input.name)} />
+                              </div>
+                            ) : null
+                          })}
+                        </div>
+                      </fieldset>
+                    ))}
+                  </div>
+                  <div className="bg-omega-900 px-4 pt-6 pb-8 text-left md:px-8">
+                    <ErrorMessage errors={errors} name="service" />
+                    <Button
+                      as="button"
+                      type="submit"
+                      size="sm"
+                      className="w-full sm:w-1/3"
+                      disabled={isSubmitting}
+                    >
+                      Submit
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </form>
-          </FormProvider>
+              </form>
+            </FormProvider>
+          </TextureCard>
         </Reveal>
       </div>
     </div>

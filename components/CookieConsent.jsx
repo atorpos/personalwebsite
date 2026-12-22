@@ -57,7 +57,7 @@ const CookieConsent = () => {
     <section
       aria-label="Cookie consent"
       className={classNames(
-        'fixed inset-x-3 bottom-20 z-50 bg-omega-800 p-5 font-sans text-sm leading-relaxed text-omega-100 shadow-2xl ring-1 ring-omega-700',
+        'fixed inset-x-3 bottom-20 z-50 rounded-[20px] bg-omega-800 p-5 font-sans text-sm leading-relaxed text-omega-100 shadow-2xl ring-1 ring-omega-700',
         'md:inset-x-auto md:bottom-6 md:left-6 md:max-w-sm lg:bottom-10 lg:left-10 xl:bottom-14 xl:left-14',
         ...fonts
       )}
