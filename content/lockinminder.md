@@ -183,4 +183,5 @@ Free on the App Store for iPhone and iPad with iOS 18 or later, and Apple Watch 
 the first 500 people get Pro free.
 
 Curious how it's built? Read [the project page](/projects/lockinminder) or
-[the launch announcement](/blog/news/lockinminder-is-on-the-app-store).
+[the launch announcement](/blog/news/lockinminder-is-on-the-app-store). LockinMinder collects no data: see the
+[privacy policy](/lockinminder/privacy).
